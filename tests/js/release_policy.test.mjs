@@ -1,19 +1,15 @@
 import assert from "node:assert/strict";
-import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { test } from "node:test";
 import { parse, stringify } from "yaml";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
-import { pathToFileURL } from "node:url";
 import { couplingHits, FORBIDDEN_COUPLING } from "../security/consumer-boundary.mjs";
 import { assertWorkflows } from "../release/workflow-policy.mjs";
-const sharedUrl = pathToFileURL(join(process.env.TOOLS_ROOT, "helpers/addon-provenance.mjs")).href;
-const shared = await import(sharedUrl);
-const { readSource } = await import(pathToFileURL(join(process.env.TOOLS_ROOT, "helpers/source-config.mjs")).href);
-const { FIXED_ZIP_STAMP, zipDosStamp, assertReleaseIdentity, godotLogProblems, assertChecksum, assertMainRef } = shared;
-
+import * as shared from "../../internal/package-policy.mjs";
+const { readSource, assertReleaseIdentity, godotLogProblems, assertChecksum, assertMainRef } = shared;
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const policy = { ...shared.loadPolicy(root), forbidden_tokens: FORBIDDEN_COUPLING };
@@ -34,17 +30,16 @@ test("release guards reject a non-main ref and a checksum mismatch", () => {
   assert.doesNotThrow(() => assertChecksum(sha, sha));
 });
 
-test("zip stamp stays at UTC epoch in every timezone", () => {
-  assert.deepEqual(FIXED_ZIP_STAMP, { time: 0, day: 33 });
-  const script = `import { zipDosStamp } from ${JSON.stringify(sharedUrl)}; const stamp = zipDosStamp(new Date(Date.UTC(1980,0,1,0,0,0))); if (stamp.time !== 0 || stamp.day !== 33) process.exit(1);`;
-  for (const tz of ["UTC", "Pacific/Auckland", "America/Los_Angeles"]) {
-    const ran = spawnSync(process.execPath, ["--input-type=module", "-e", script], {
-      cwd: root,
-      encoding: "utf8",
-      env: { ...process.env, TZ: tz },
-    });
-    assert.equal(ran.status, 0, ran.stderr);
-  }
+test("Akros emits both documented layouts with fixed UTC ZIP stamps", () => {
+  const script = [
+    "import pathlib, zipfile",
+    "root = pathlib.Path('dist')",
+    "for name in ['@aviorstudio_gd-clerk.zip', '@aviorstudio_gd-clerk.gdam.zip']:",
+    "    with zipfile.ZipFile(root / name) as package:",
+    "        assert all(entry.date_time == (1980, 1, 1, 0, 0, 0) for entry in package.infolist())",
+  ].join("\n");
+  const result = spawnSync("python3", ["-I", "-B", "-c", script], { cwd: root, encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr);
 });
 
 test("release publishes the tested zips to GitHub and then gdam, only by hand", () => {
@@ -63,11 +58,8 @@ test("gdam publication is trusted publishing with no registry secret", () => {
   const reset = () => {
     for (const name of readdirSync(join(root, ".github/workflows")).filter((file) => file.endsWith(".yml")))
       copyFileSync(join(root, ".github/workflows", name), join(workflows, name));
-    for (const name of ["mise.toml", "cookbook.toml", ".gitattributes", "package-provenance.toml", ".github/dependency-policy.toml"])
+    for (const name of ["mise.toml", "mise.lock"])
       copyFileSync(join(root, name), join(dir, name));
-    cpSync(join(root, "tests"), join(dir, "tests"), { recursive: true });
-    mkdirSync(join(dir, "addon"), { recursive: true });
-    copyFileSync(join(root, "addon/plugin.cfg"), join(dir, "addon/plugin.cfg"));
   };
   const mutate = (name, change) => {
     reset();
@@ -75,49 +67,34 @@ test("gdam publication is trusted publishing with no registry secret", () => {
     const doc = parse(readFileSync(path, "utf8"));
     change(doc);
     writeFileSync(path, stringify(doc));
-    assert.throws(() => assertWorkflows(dir), /complete native gate|publishing|publication|id-token/);
+    assert.throws(() => assertWorkflows(dir), /complete native gate|publishing|publication|OIDC|signer/);
   };
-  const job = (doc) => Object.values(doc.jobs)[0];
-  const inputs = (doc) => job(doc).with ?? job(doc).steps[0].with;
+  const registry = (doc) => doc.jobs.registry;
   try {
     reset();
     assert.doesNotThrow(() => assertWorkflows(dir));
-    mutate("release.yml", (doc) => { delete job(doc).permissions["id-token"]; });
+    mutate("release.yml", (doc) => { delete registry(doc).permissions["id-token"]; });
     mutate("release.yml", (doc) => { doc.permissions["id-token"] = "write"; });
-    mutate("release.yml", (doc) => { job(doc).with["registry-key"] = "unreviewed-secret"; });
-    mutate("release.yml", (doc) => { job(doc).uses = job(doc).uses.replace(/@[a-f0-9]{40}$/, "@v0.3.0"); });
-    mutate("release.yml", (doc) => { job(doc).uses = job(doc).uses.replace(/@[a-f0-9]{40}$/, "@" + "0".repeat(40)); });
-    mutate("release.yml", (doc) => { job(doc).with.source = "unbound-run-commit"; });
-    mutate("build-and-test.yml", (doc) => { job(doc).permissions["id-token"] = "write"; });
-    mutate("release.yml", (doc) => { job(doc).secrets = { GDAM_SECRET_KEY: "x" }; });
-    mutate("release.yml", (doc) => { job(doc).steps = [{ uses: "aviorstudio/gdam-actions/install@" + "a".repeat(40) }]; });
-    mutate("build-and-test.yml", (doc) => { job(doc).uses = "nicodes/tools/.github/workflows/lint-only.yml@" + "a".repeat(40); });
-    mutate("build-and-test.yml", (doc) => { job(doc).if = "false"; });
-    mutate("build-and-test.yml", (doc) => { inputs(doc).base = "a".repeat(40); });
-    mutate("build-and-test.yml", (doc) => { inputs(doc)["tools-ref"] = "0".repeat(40); });
-    mutate("build-and-test.yml", (doc) => { inputs(doc)["cookbook-ref"] = "0".repeat(40); });
+    mutate("release.yml", (doc) => { registry(doc).steps.at(-1).with["api-key"] = "unreviewed-secret"; });
+    mutate("release.yml", (doc) => { registry(doc).steps.at(-1).uses = registry(doc).steps.at(-1).uses.replace(/@[a-f0-9]{40}$/, "@v0.3.0"); });
+    mutate("release.yml", (doc) => { registry(doc).steps.at(-1).uses = registry(doc).steps.at(-1).uses.replace(/@[a-f0-9]{40}$/, "@" + "0".repeat(40)); });
+    mutate("release.yml", (doc) => { registry(doc).steps.at(-1).with["expected-commit"] = "unbound-run-commit"; });
+    mutate("release.yml", (doc) => { doc.jobs.publish.permissions["id-token"] = "write"; });
+    mutate("release.yml", (doc) => { delete doc.jobs.accept.permissions["id-token"]; });
+    mutate("release.yml", (doc) => { registry(doc).steps.at(-1).with["expected-sha256"] = "unbound-package"; });
+    mutate("release.yml", (doc) => { registry(doc).needs = ["identity"]; });
+    mutate("release.yml", (doc) => { doc.jobs.validate.steps = doc.jobs.validate.steps.filter((step) => step.run !== "mise run test"); });
+    mutate("ci.yml", (doc) => { doc.jobs.test.permissions["id-token"] = "write"; });
+    mutate("ci.yml", (doc) => { doc.jobs.test.uses = "unreviewed/validation/.github/workflows/ci.yml@" + "a".repeat(40); });
+    mutate("ci.yml", (doc) => { doc.jobs.test.if = "false"; });
+    const projectPath = join(dir, "mise.toml");
     reset();
-    const recipePath = join(dir, "cookbook.toml");
-    const recipeSource = readFileSync(recipePath, "utf8");
-    let pathChanges = 0;
-    const changedRecipe = recipeSource.replace(/\bpath\s*=\s*"tests\/web\/revoke_export\.test\.mjs"/g, () => {
-      pathChanges += 1;
-      return 'path = "tests/removed-web"';
-    });
-    assert.equal(pathChanges, 1, "the missing regression control must change exactly one declared path");
-    writeFileSync(recipePath, changedRecipe);
+    writeFileSync(projectPath, readFileSync(projectPath, "utf8").replace("tests/web/revoke_export.test.mjs", "tests/removed-web"));
     assert.throws(() => assertWorkflows(dir), /every native\/browser\/web export regression/);
     reset();
-    let manifestChanges = 0;
-    const flatOnlyRecipe = readFileSync(recipePath, "utf8").replace(/\bembedded_manifest\s*=\s*true/g, () => {
-      manifestChanges += 1;
-      return "embedded_manifest = false";
-    });
-    assert.equal(manifestChanges, 1, "the dual-payload control must change exactly one declared capability");
-    writeFileSync(recipePath, flatOnlyRecipe);
+    writeFileSync(projectPath, readFileSync(projectPath, "utf8").replace("--embedded-addon true", ""));
     assert.throws(() => assertWorkflows(dir), /both assembled ZIP forms/);
     reset();
-    const projectPath = join(dir, "mise.toml");
     writeFileSync(projectPath, readFileSync(projectPath, "utf8").replace("sha256:cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4", "sha256:" + "0".repeat(64)));
     assert.throws(() => assertWorkflows(dir), /checksum-verified Godot/);
     reset();
@@ -180,14 +157,11 @@ test("addon version is declared once per surface and agrees everywhere", () => {
   const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
   const cfg = readFileSync(join(root, "addon/plugin.cfg"), "utf8");
   const backend = readFileSync(join(root, "addon/clerk_native_backend.gd"), "utf8");
-  const recipe = JSON.parse(spawnSync("python3", ["-c", "import json,sys,tomllib; sys.path.insert(0,sys.argv[1]); from godot_addon import package_data; data=tomllib.load(open(\"cookbook.toml\", \"rb\")); data['package']=package_data(data); print(json.dumps(data))", join(process.env.COOKBOOK_ROOT, "cookbook")], { cwd: root, encoding: "utf8" }).stdout);
   const release = readFileSync(join(root, ".github/workflows/release.yml"), "utf8");
   assert.match(cfg, new RegExp(`\nversion="${pkg.version.replaceAll(".", "\\.")}"\n`));
   assert.match(backend, new RegExp(`const ADDON_VERSION := "${pkg.version.replaceAll(".", "\\.")}"`));
-  assert.equal(recipe.package.embedded_manifest, true);
-  assert.equal(recipe.package.version_source, "package.json");
-  assert.equal(recipe.package.allowlist, "package-allowlist.toml");
-  assert.equal(recipe.publication.provenance, "package-provenance.toml");
+  assert.equal(policy.allowlist, "package-allowlist.toml");
+  assert.equal(policy.zip_entries, 37);
   assert.match(release, /workflow_dispatch/);
   assert.doesNotMatch(cfg, /unavailable/i);
 });
