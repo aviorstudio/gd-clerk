@@ -1,0 +1,4 @@
+# Synthetic Clerk publishable key used by the local browser fixture.
+tests/browser/fixture.html:generic-api-key:9
+# The signed-out configuration test deliberately passes a fake secret key.
+tests/js/bridge.test.mjs:stripe-access-token:268

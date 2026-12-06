@@ -1,0 +1,6 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Generated dependencies and artifact directories"
+paths = ['''^(\.artifacts|node_modules|dist|\.godot)/''']

@@ -1,4 +1,4 @@
-<!-- Generated from private documentation source. Do not edit directly. Source SHA256: 2ebcebe3a5fa0ffbe1c016d60c6ebea883eabf0ff37ee48a1ca981995cdd5ae6 -->
+<!-- Generated from private documentation source. Do not edit directly. Source SHA256: 1fb784854caffa7bcc24b2a089b9d02f635ce32b729773baf5cf0484d355e3de -->
 
 # gd-clerk
 
@@ -58,7 +58,7 @@ Create a `ClerkConfig` resource in the FileSystem dock and save it as a `.tres` 
 
 ## Contributor checks
 
-Install [mise](https://mise.jdx.dev/), then prepare the pinned cookbook and SDKs:
+Install [mise](https://mise.jdx.dev/) and run the pinned setup, package build, and validation tasks.
 
 ```sh
 mise run setup
@@ -66,8 +66,8 @@ mise run build
 mise run test
 ```
 
-`mise run help` lists the available commands. `mise.toml` pins SDK versions; `cookbook.toml` declares package inputs and native tests. Shared recipes come from the exact `nicodes/cookbook` revision in the generated `mise.toml` task block. Engine and template downloads are checksum verified.
+`mise run help` lists the available commands. `mise.toml` and `mise.lock` pin the SDKs and declare the local checks. Setup verifies the engine and export templates, installs the frozen GDAM dependency, and prepares Chromium from the locked Playwright package.
 
-`mise run build` packages the addon, validates its closed file manifest and checksums, and prepares any declared native export fixtures. `mise run test` runs all declared source, security and behavioral groups against the current source and prebuilt package. Individual groups are available as `mise run test:lint`, `mise run test:unit`, `mise run test:security`, and the integration or browser groups listed by `mise run help`. Tests do not prepare dependencies or rebuild the addon. Build and test receipts stay in `.artifacts/verification`.
+`mise run build` verifies the vendored SDK and uses Akros to build both closed ZIPs. The editor ZIP includes the per-file manifest and its checksum companion. The flat ZIP is the GDAM registry asset. `mise run test` checks the current source and built ZIPs, including the native loopback backend, installed editor lifecycle, and three Chromium Web exports. Run individual groups with `mise run test:lint`, `mise run test:unit`, `mise run test:integration`, `mise run test:e2e`, or `mise run test:security`. The manual release workflow binds the requested version and uses GitHub OIDC for GDAM publication.
 
 `mise run fmt` formats owned GDScript. `mise run clean` removes declared generated outputs while preserving source and retained data. This package has no application development service.

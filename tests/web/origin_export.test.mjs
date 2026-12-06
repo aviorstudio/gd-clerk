@@ -20,7 +20,7 @@ const types = {
 };
 
 function godotBin() {
-  return process.env.GODOT_BIN || "/tmp/godot-dl/extract/Godot_v4.7.2-stable_linux.x86_64";
+  return process.env.GODOT_BIN || "godot";
 }
 
 function exportWeb(project) {
