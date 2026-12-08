@@ -139,7 +139,7 @@ jobs:
       - uses: ./.akros
         with:
           task: binary-only
-      - uses: aviorstudio/gdam-actions/publish@8ba1115d581b1cd154aa1c7ad8c8e22cd3b2910e
+      - uses: aviorstudio/gdam-actions/publish@0b0554449a7145dabade9d09c72e5191b1cc3954
         with:
           tag: ${{ needs.identity.outputs.tag }}
           asset: ${{ needs.publish.outputs.asset }}
