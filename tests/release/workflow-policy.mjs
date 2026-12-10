@@ -4,22 +4,14 @@ import { join } from "node:path";
 import { parse } from "yaml";
 import { readSource } from "../../internal/package-policy.mjs";
 
-const registryPublisher = "aviorstudio/gdam-actions/publish@8ba1115d581b1cd154aa1c7ad8c8e22cd3b2910e";
-const exactRegistryInputs = {
-  tag: "${{ needs.identity.outputs.tag }}",
-  asset: "${{ needs.publish.outputs.asset }}",
-  "expected-sha256": "${{ needs.publish.outputs.sha256 }}",
-  "expected-commit": "${{ needs.publish.outputs.commit }}",
-};
-
 export function assertWorkflows(root) {
   const read = (file) => readFileSync(join(root, file), "utf8");
   const release = parse(read(".github/workflows/release.yml"));
   const ci = parse(read(".github/workflows/ci.yml"));
-  const { identity, validate, accept, publish, registry } = release.jobs;
+  const { identity, validate, accept, publish } = release.jobs;
   assert.deepEqual(Object.keys(release.on), ["workflow_dispatch"], "publication is manual");
   assert.deepEqual(release.permissions, {}, "publication-wide permissions must be empty");
-  assert.deepEqual(Object.keys(release.jobs), ["identity", "validate", "accept", "publish", "registry"],
+  assert.deepEqual(Object.keys(release.jobs), ["identity", "validate", "accept", "publish"],
     "publication runs only the declared jobs");
   assert.equal(identity.if, "github.ref == 'refs/heads/main'", "publication dispatch is restricted to main");
   assert.ok(identity.steps.at(-1).run.includes('test "$TAG" = "$(akros release plan'),
@@ -28,13 +20,9 @@ export function assertWorkflows(root) {
   assert.deepEqual(accept.permissions, { contents: "read", "id-token": "write", attestations: "write" },
     "only the signer job has attestation write authority");
   assert.deepEqual(publish.permissions, { contents: "write", attestations: "read" },
-    "GitHub publishing authority stays separate from registry OIDC");
-  assert.deepEqual(registry.permissions, { contents: "read", "id-token": "write" },
-    "registry publishing uses the narrow OIDC permissions");
-  assert.deepEqual(registry.needs, ["identity", "publish"], "registry publishing depends on GitHub publishing");
-  assert.equal(registry.steps.length, 3, "registry publishing has only the declared checkout, SDK, and publisher");
-  assert.deepEqual(registry.steps.at(-1), { uses: registryPublisher, with: exactRegistryInputs },
-    "registry publishing uses the pinned trusted action and exact release ZIP identity");
+    "GitHub publishing has contents write and no OIDC authority");
+  assert.equal(publish.outputs, undefined, "publication ends at the GitHub release and exports nothing downstream");
+  assert.ok(!JSON.stringify(release).includes("gdam-actions"), "publication does not call a registry action");
   assert.ok(!JSON.stringify(release).includes("secrets."), "publication needs no configured secret");
 
   for (const [verb, job] of [["accept", accept], ["publish", publish]]) {

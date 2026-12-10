@@ -42,7 +42,7 @@ test("Akros emits both documented layouts with fixed UTC ZIP stamps", () => {
   assert.equal(result.status, 0, result.stderr);
 });
 
-test("release publishes the tested zips to GitHub and then gdam, only by hand", () => {
+test("release publishes the tested zips to GitHub, only by hand", () => {
   assertWorkflows(root);
   const release = parse(readFileSync(join(root, ".github/workflows/release.yml"), "utf8"));
   assert.deepEqual(Object.keys(release.on), ["workflow_dispatch"]);
@@ -51,7 +51,7 @@ test("release publishes the tested zips to GitHub and then gdam, only by hand", 
   assert.equal(existsSync(join(root, "scripts/release-hold.mjs")), false);
 });
 
-test("gdam publication is trusted publishing with no registry secret", () => {
+test("release publication has the narrow permissions and no registry job", () => {
   const dir = mkdtempSync(join(tmpdir(), "gd-clerk-policy-"));
   const workflows = join(dir, ".github/workflows");
   mkdirSync(workflows, { recursive: true });
@@ -69,20 +69,13 @@ test("gdam publication is trusted publishing with no registry secret", () => {
     writeFileSync(path, stringify(doc));
     assert.throws(() => assertWorkflows(dir), /complete native gate|publishing|publication|OIDC|signer/);
   };
-  const registry = (doc) => doc.jobs.registry;
   try {
     reset();
     assert.doesNotThrow(() => assertWorkflows(dir));
-    mutate("release.yml", (doc) => { delete registry(doc).permissions["id-token"]; });
+    mutate("release.yml", (doc) => { doc.jobs.registry = { needs: ["identity", "publish"], steps: [] }; });
     mutate("release.yml", (doc) => { doc.permissions["id-token"] = "write"; });
-    mutate("release.yml", (doc) => { registry(doc).steps.at(-1).with["api-key"] = "unreviewed-secret"; });
-    mutate("release.yml", (doc) => { registry(doc).steps.at(-1).uses = registry(doc).steps.at(-1).uses.replace(/@[a-f0-9]{40}$/, "@v0.3.0"); });
-    mutate("release.yml", (doc) => { registry(doc).steps.at(-1).uses = registry(doc).steps.at(-1).uses.replace(/@[a-f0-9]{40}$/, "@" + "0".repeat(40)); });
-    mutate("release.yml", (doc) => { registry(doc).steps.at(-1).with["expected-commit"] = "unbound-run-commit"; });
     mutate("release.yml", (doc) => { doc.jobs.publish.permissions["id-token"] = "write"; });
     mutate("release.yml", (doc) => { delete doc.jobs.accept.permissions["id-token"]; });
-    mutate("release.yml", (doc) => { registry(doc).steps.at(-1).with["expected-sha256"] = "unbound-package"; });
-    mutate("release.yml", (doc) => { registry(doc).needs = ["identity"]; });
     mutate("release.yml", (doc) => { doc.jobs.validate.steps = doc.jobs.validate.steps.filter((step) => step.run !== "mise run test"); });
     mutate("ci.yml", (doc) => { doc.jobs.test.permissions["id-token"] = "write"; });
     mutate("ci.yml", (doc) => { doc.jobs.test.uses = "unreviewed/validation/.github/workflows/ci.yml@" + "a".repeat(40); });
