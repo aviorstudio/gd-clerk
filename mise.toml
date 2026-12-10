@@ -10,7 +10,7 @@ gitleaks = "8.30.1"
 shellcheck = "0.11.0"
 uv = "0.12.10"
 
-"github:aviorstudio/gdam" = { version = "v0.2.3", asset_pattern = "gdam_Linux_x86_64.tar.gz", bin = "gdam" }
+"github:aviorstudio/gdam" = { version = "v0.3.0", asset_pattern = "gdam_Linux_x86_64.tar.gz", bin = "gdam", checksum = "sha256:ae3d8c6926faf4712f4d652e02deabe5ca4f35148d47db5bbc6bf13a53ba7874" }
 
 [env]
 GODOT_VERSION = "4.7.2"
@@ -40,7 +40,7 @@ run = [
   "mise exec -- akros --fetch",
   'test "$(mise exec -- godot --version)" = "$GODOT_EXPECTED_VERSION"',
   'mise exec -- akros godot web-templates --version "$GODOT_VERSION" --sha256 "$GODOT_TEMPLATES_CHECKSUM"',
-  'test "$(mise exec -- gdam --version | head -n 1)" = "gdam v0.2.3"',
+  'test "$(mise exec -- gdam --version | head -n 1)" = "gdam v0.3.0"',
   "mise exec -- gdam install --frozen-lockfile",
   "mise exec -- npm ci --no-fund --no-audit",
   "touch node_modules/.gdignore",

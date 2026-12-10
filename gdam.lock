@@ -1,22 +1,20 @@
 {
-  "version": 1,
+  "version": 2,
   "requirements": {
-    "@aviorstudio/gd-session": "v0.0.4"
+    "aviorstudio/gd-session": "v0.0.4"
   },
   "addons": {
-    "@aviorstudio/gd-session@v0.0.4": {
-      "name": "@aviorstudio/gd-session",
+    "aviorstudio/gd-session@v0.0.4": {
+      "name": "aviorstudio/gd-session",
       "tag": "v0.0.4",
-      "github_owner": "aviorstudio",
-      "github_repo": "gd-session",
       "github_release_id": 408650348,
-      "commit_sha": "03360b1f153e46c9b0bb798b5472dbaa8a1ea892",
+      "commit_sha": "308e3ce7458b699746ac2ec3bfd43bdddfc83180",
       "asset_id": 627012912,
       "asset_name": "@aviorstudio_gd-session.zip",
       "asset_digest": "sha256:b45aa562f092c784889ba2f49c001039d3dbf581b2c20d93d2eac5d89c4616ca",
       "published_at": "2026-10-10T04:39:28Z",
-      "prerelease": false,
-      "editor_plugin": false,
+      "editor_plugin": true,
+      "mutable": true,
       "installs": [
         {
           "path": "addons/@aviorstudio_gd-session",
