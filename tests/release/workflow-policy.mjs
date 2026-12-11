@@ -65,7 +65,7 @@ export function assertWorkflows(root) {
   const platforms = readSource(join(root, "mise.lock")).tools;
   for (const [name, digest] of [
     ["github:godotengine/godot", mise.env.GODOT_BINARY_CHECKSUM],
-    ["github:aviorstudio/gdam", "sha256:ae3d8c6926faf4712f4d652e02deabe5ca4f35148d47db5bbc6bf13a53ba7874"],
+    ["github:aviorstudio/gdam", "sha256:439aa71a8636e7d85862c7049ed0e4f6780a04ebc3d1dad664987797f2139769"],
   ]) {
     assert.equal(platforms[name][0]["platforms.linux-x64"].checksum, digest,
       "the native gate uses the checksum-verified Godot and GDAM SDKs");
