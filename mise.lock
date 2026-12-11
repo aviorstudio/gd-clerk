@@ -7,6 +7,12 @@ version = "1.7.12"
 backend = "aqua:rhysd/actionlint"
 specifiers = ["1.7.12"]
 
+[tools.actionlint."platforms.linux-arm64"]
+checksum = "sha256:325e971b6ba9bfa504672e29be93c24981eeb1c07576d730e9f7c8805afff0c6"
+url = "https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/rhysd/actionlint/releases/assets/384924897"
+provenance = "github-attestations"
+
 [tools.actionlint."platforms.linux-x64"]
 checksum = "sha256:8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8"
 url = "https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz"
@@ -18,10 +24,36 @@ version = "2.83.0"
 backend = "aqua:cli/cli"
 specifiers = ["2.83.0"]
 
+[tools.gh."platforms.linux-arm64"]
+checksum = "sha256:12311e320d4cfdb54d7fa2d58cd1e3a2ccb4c12e1c3abb32b0a2e48bd0f991bf"
+url = "https://github.com/cli/cli/releases/download/v2.83.0/gh_2.83.0_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/cli/cli/releases/assets/312497359"
+provenance = "github-attestations"
+
 [tools.gh."platforms.linux-x64"]
 checksum = "sha256:a5cf6cdb40fc67751adf561126b3314044779cea81ba4f254fbe8e9a69f1676f"
 url = "https://github.com/cli/cli/releases/download/v2.83.0/gh_2.83.0_linux_amd64.tar.gz"
 url_api = "https://api.github.com/repos/cli/cli/releases/assets/312497351"
+provenance = "github-attestations"
+
+[[tools."github:aviorstudio/gdam"]]
+version = "v0.3.0"
+backend = "github:aviorstudio/gdam"
+specifiers = ["v0.3.0"]
+
+[tools."github:aviorstudio/gdam".options]
+asset_pattern = "gdam_Linux_x86_64.tar.gz"
+
+[tools."github:aviorstudio/gdam"."platforms.linux-arm64"]
+checksum = "sha256:ae3d8c6926faf4712f4d652e02deabe5ca4f35148d47db5bbc6bf13a53ba7874"
+url = "https://github.com/aviorstudio/gdam/releases/download/v0.3.0/gdam_Linux_x86_64.tar.gz"
+url_api = "https://api.github.com/repos/aviorstudio/gdam/releases/assets/862865358"
+provenance = "github-attestations"
+
+[tools."github:aviorstudio/gdam"."platforms.linux-x64"]
+checksum = "sha256:ae3d8c6926faf4712f4d652e02deabe5ca4f35148d47db5bbc6bf13a53ba7874"
+url = "https://github.com/aviorstudio/gdam/releases/download/v0.3.0/gdam_Linux_x86_64.tar.gz"
+url_api = "https://api.github.com/repos/aviorstudio/gdam/releases/assets/862865358"
 provenance = "github-attestations"
 
 [[tools."github:godotengine/godot"]]
@@ -32,26 +64,44 @@ specifiers = ["4.7.2-stable"]
 [tools."github:godotengine/godot".options]
 asset_pattern = "Godot_v4.7.2-stable_linux.x86_64.zip"
 
+[tools."github:godotengine/godot"."platforms.linux-arm64"]
+checksum = "sha256:cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4"
+checksum_source = "mise-versions"
+url = "https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip"
+url_api = "https://api.github.com/repos/godotengine/godot/releases/assets/519687862"
+
 [tools."github:godotengine/godot"."platforms.linux-x64"]
 checksum = "sha256:cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4"
 url = "https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip"
 url_api = "https://api.github.com/repos/godotengine/godot/releases/assets/519687862"
 
 [[tools."github:nicodes/akros"]]
-version = "0.0.29"
+version = "0.0.30"
 backend = "github:nicodes/akros"
-specifiers = ["0.0.29"]
+specifiers = ["0.0.30"]
+
+[tools."github:nicodes/akros"."platforms.linux-arm64"]
+checksum = "sha256:0314d11a2b5f5965b191f1cc000f0c01cdce7bc84ebf0d9c377221e75e0b376e"
+url = "https://github.com/nicodes/akros/releases/download/v0.0.30/akros-v0.0.30-aarch64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/nicodes/akros/releases/assets/863585367"
+provenance = "github-attestations"
 
 [tools."github:nicodes/akros"."platforms.linux-x64"]
-checksum = "sha256:ddba6f5d608cdab792144cb319abf4cdb4cc1eb935cb177aefec75328cd8ab28"
-url = "https://github.com/nicodes/akros/releases/download/v0.0.29/akros-v0.0.29-x86_64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/nicodes/akros/releases/assets/862953688"
+checksum = "sha256:65fd82520c91fe881fb52df0537e1381dd524b89c6892d401e0118da9d6c068d"
+url = "https://github.com/nicodes/akros/releases/download/v0.0.30/akros-v0.0.30-x86_64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/nicodes/akros/releases/assets/863585409"
 provenance = "github-attestations"
 
 [[tools.gitleaks]]
 version = "8.30.1"
 backend = "aqua:gitleaks/gitleaks"
 specifiers = ["8.30.1"]
+
+[tools.gitleaks."platforms.linux-arm64"]
+checksum = "sha256:e4a487ee7ccd7d3a7f7ec08657610aa3606637dab924210b3aee62570fb4b080"
+checksum_source = "mise-versions"
+url = "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/gitleaks/gitleaks/releases/assets/378332057"
 
 [tools.gitleaks."platforms.linux-x64"]
 checksum = "sha256:551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
@@ -77,10 +127,31 @@ backend = "pipx:gdtoolkit"
 specifiers = ["4.5.0"]
 uv = { path = ".mise/locks/pipx-gdtoolkit/4.5.0", digest = "sha256:68a85d3df264974a1c885ddd80432f0c5ad0d0eac9ef8b82b1e67026b243e06a" }
 
+[[tools.python]]
+version = "3.13.11"
+backend = "core:python"
+specifiers = ["3.13.11"]
+
+[tools.python."platforms.linux-arm64"]
+checksum = "sha256:f0f53642d65155007cbfa8601722f9bc189a5c8633f54fb78fcfef8bc817545f"
+url = "https://github.com/astral-sh/python-build-standalone/releases/download/20260127/cpython-3.13.11+20260127-aarch64-unknown-linux-gnu-install_only_stripped.tar.gz"
+provenance = "github-attestations"
+
+[tools.python."platforms.linux-x64"]
+checksum = "sha256:ec6aef3fec3183593445c2a57378d7f140e3a1fe637e7fec1dbfba10c5076549"
+url = "https://github.com/astral-sh/python-build-standalone/releases/download/20260127/cpython-3.13.11+20260127-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz"
+provenance = "github-attestations"
+
 [[tools.shellcheck]]
 version = "0.11.0"
 backend = "aqua:koalaman/shellcheck"
 specifiers = ["0.11.0"]
+
+[tools.shellcheck."platforms.linux-arm64"]
+checksum = "sha256:12b331c1d2db6b9eb13cfca64306b1b157a86eb69db83023e261eaa7e7c14588"
+checksum_source = "mise-versions"
+url = "https://github.com/koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.linux.aarch64.tar.xz"
+url_api = "https://api.github.com/repos/koalaman/shellcheck/releases/assets/279056934"
 
 [tools.shellcheck."platforms.linux-x64"]
 checksum = "sha256:8c3be12b05d5c177a04c29e3c78ce89ac86f1595681cab149b65b97c4e227198"
@@ -92,32 +163,14 @@ version = "0.12.10"
 backend = "aqua:astral-sh/uv"
 specifiers = ["0.12.10"]
 
+[tools.uv."platforms.linux-arm64"]
+checksum = "sha256:9ff6b9d4665edcdd3a88dcc73cd1eb641754deb927f14e8c62ebfde6bf4f5f5e"
+url = "https://github.com/astral-sh/uv/releases/download/0.12.10/uv-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/545034356"
+provenance = "github-attestations"
+
 [tools.uv."platforms.linux-x64"]
 checksum = "sha256:173d95a0c32d18c896c46ba6fafbf3cf9c14ab74b033f81b76c883ef492a976b"
 url = "https://github.com/astral-sh/uv/releases/download/0.12.10/uv-x86_64-unknown-linux-gnu.tar.gz"
 url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/545034465"
 provenance = "github-attestations"
-
-[[tools.python]]
-version = "3.13.11"
-backend = "core:python"
-specifiers = ["3.13.11"]
-
-[tools.python."platforms.linux-x64"]
-checksum = "sha256:ec6aef3fec3183593445c2a57378d7f140e3a1fe637e7fec1dbfba10c5076549"
-url = "https://github.com/astral-sh/python-build-standalone/releases/download/20260127/cpython-3.13.11+20260127-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz"
-provenance = "github-attestations"
-
-[[tools."github:aviorstudio/gdam"]]
-version = "v0.3.0"
-backend = "github:aviorstudio/gdam"
-specifiers = ["v0.3.0"]
-
-[tools."github:aviorstudio/gdam".options]
-asset_pattern = "gdam_Linux_x86_64.tar.gz"
-bin = "gdam"
-
-[tools."github:aviorstudio/gdam"."platforms.linux-x64"]
-checksum = "sha256:ae3d8c6926faf4712f4d652e02deabe5ca4f35148d47db5bbc6bf13a53ba7874"
-url = "https://github.com/aviorstudio/gdam/releases/download/v0.3.0/gdam_Linux_x86_64.tar.gz"
-url_api = "https://api.github.com/repos/aviorstudio/gdam/releases/assets/862865358"
