@@ -101,7 +101,7 @@ function installMock({ key, token }) {
     publishableKey: key,
     proxyUrl: "",
     domain: "",
-    version: "6.50.1",
+    version: "6.50.4",
     isSignedIn: false,
     session: null,
     user: null,
