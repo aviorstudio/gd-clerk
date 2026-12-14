@@ -1,12 +1,12 @@
-<!-- Generated from private documentation source. Do not edit directly. Source SHA256: d81c7d2f8fce84f565372873854be7c252af563fb03d6825a94c5f2997ae411e -->
+<!-- Generated from private documentation source. Do not edit directly. Source SHA256: 954526c629c36aa0cfb0cc5faeb4a9b17d37c0fcd33fb54291a54703a4196828 -->
 
 # gd-clerk
 
-Godot 4.7 addon for Clerk email-code sign-in and sign-up. Web exports use the pinned official `@clerk/clerk-js@6.38.1` browser bundle; native builds (desktop, headless, mobile exports) call the Clerk Frontend API directly over HTTPS. One `GdClerk` API serves both. Plugin version `0.3.0`.
+Godot 4.7 add-on for Clerk email-code sign-in and sign-up. The `GdClerk` API supports both web and native builds. Web exports from this source include the official `@clerk/clerk-js@6.50.1` browser bundle. Native builds call the Clerk Frontend API over HTTPS.
 
-The checked-in source uses this SDK; existing published releases retain their original packaged SDK.
+Published releases keep the SDK version they shipped with. Check `javascript/clerk/VENDOR.json` in your installed add-on to see which version it includes.
 
-Install with gdam (`addons."aviorstudio/gd-clerk" = {tag = "v0.3.1"}` in `gdam.toml` with a TOML-aware gdam client), by copying `addon/` into a Godot project, or by unzipping a release's `@aviorstudio_gd-clerk.zip` at the project root. The ZIP has 37 intentional entries: the 36 addon files in `package-allowlist.toml`, including Godot `.uid` files and the pinned Clerk same-directory bundle, plus `PACKAGE_MANIFEST.json`. Enable the `GdClerk` plugin to add the optional `GdClerk` autoload and the web export injector. The script can also be instanced without the plugin; on native it must be inside the scene tree because requests run as child `HTTPRequest` nodes.
+Install with gdam (`addons."aviorstudio/gd-clerk" = {tag = "v0.3.2"}` in `gdam.toml` with a TOML-aware gdam client), by copying `addon/` into a Godot project, or by unzipping a release's `@aviorstudio_gd-clerk.zip` at the project root. The ZIP contains the 36 add-on files in `package-allowlist.toml`, including Godot `.uid` files and the pinned Clerk same-directory bundle, plus `PACKAGE_MANIFEST.json`. Enable the `GdClerk` plugin to add the optional `GdClerk` autoload and the web export injector. The script can also be instanced without the plugin. On native platforms it must be inside the scene tree because requests run as child `HTTPRequest` nodes.
 
 ## Platforms
 
@@ -46,7 +46,7 @@ HTTP 429 and `too_many_requests`, `signup_rate_limit_exceeded`, `verification_co
 
 Vanilla `clerk.client.signIn` and `clerk.client.signUp` are the documented legacy resources. `SignInFuture` and `SignUpFuture` exist on the pinned types only as `__internal_future`, which framework hooks use. This addon does not call those methods, `emailCode`, `verifications`, or `finalize`.
 
-The browser files under `javascript/clerk/` are the exact `6.38.1` `clerk.browser.js` build and its same-directory chunks. They are not loaded from a floating CDN, and the export HTML does not parse that bundle before `configure`. After the project-supplied publishable key passes the existing checks, the bridge inserts the same-origin file and calls `load()` on the instance the bundle creates. `npm ci` plus `node internal/vendor-clerk.mjs --check` verifies the lockfile integrity. The native backend has no SDK dependency.
+The browser files under `javascript/clerk/` are the exact `6.50.1` `clerk.browser.js` build and its same-directory chunks. They are not loaded from a floating CDN, and the export HTML does not parse that bundle before `configure`. After the project-supplied publishable key passes the existing checks, the bridge inserts the same-origin file and calls `load()` on the instance the bundle creates. `npm ci` plus `node internal/vendor-clerk.mjs --check` verifies the lockfile integrity. The native backend has no SDK dependency.
 
 ## Tests
 

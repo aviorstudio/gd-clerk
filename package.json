@@ -13,7 +13,7 @@
     "vendor:check": "node internal/vendor-clerk.mjs --check"
   },
   "dependencies": {
-    "@clerk/clerk-js": "6.38.1"
+    "@clerk/clerk-js": "6.50.1"
   },
   "devDependencies": {
     "playwright": "1.65.2",
