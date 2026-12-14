@@ -102,7 +102,7 @@ test("candidate provenance is generic and is not a release", () => {
     clerkBrowserSha256: browserSha,
     version: "0.1.0",
     entries: 37,
-    clerkVersion: "6.50.1",
+    clerkVersion: "6.50.4",
   });
   assert.equal(doc.release, false);
   assert.equal(doc.isolated_test_only, true);

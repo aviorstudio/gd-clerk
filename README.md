@@ -1,8 +1,8 @@
-<!-- Generated from private documentation source. Do not edit directly. Source SHA256: 954526c629c36aa0cfb0cc5faeb4a9b17d37c0fcd33fb54291a54703a4196828 -->
+<!-- Generated from private documentation source. Do not edit directly. Source SHA256: ab2570afa36eab940cd7ef16d0452ca17ea9b68feaec9a8ae79a070216c000af -->
 
 # gd-clerk
 
-Godot 4.7 add-on for Clerk email-code sign-in and sign-up. The `GdClerk` API supports both web and native builds. Web exports from this source include the official `@clerk/clerk-js@6.50.1` browser bundle. Native builds call the Clerk Frontend API over HTTPS.
+Godot 4.7 add-on for Clerk email-code sign-in and sign-up. The `GdClerk` API supports both web and native builds. Web exports from this source include the official `@clerk/clerk-js@6.50.4` browser bundle. Native builds call the Clerk Frontend API over HTTPS.
 
 Published releases keep the SDK version they shipped with. Check `javascript/clerk/VENDOR.json` in your installed add-on to see which version it includes.
 
@@ -46,7 +46,7 @@ HTTP 429 and `too_many_requests`, `signup_rate_limit_exceeded`, `verification_co
 
 Vanilla `clerk.client.signIn` and `clerk.client.signUp` are the documented legacy resources. `SignInFuture` and `SignUpFuture` exist on the pinned types only as `__internal_future`, which framework hooks use. This addon does not call those methods, `emailCode`, `verifications`, or `finalize`.
 
-The browser files under `javascript/clerk/` are the exact `6.50.1` `clerk.browser.js` build and its same-directory chunks. They are not loaded from a floating CDN, and the export HTML does not parse that bundle before `configure`. After the project-supplied publishable key passes the existing checks, the bridge inserts the same-origin file and calls `load()` on the instance the bundle creates. `npm ci` plus `node internal/vendor-clerk.mjs --check` verifies the lockfile integrity. The native backend has no SDK dependency.
+The browser files under `javascript/clerk/` are the exact `6.50.4` `clerk.browser.js` build and its same-directory chunks. They are not loaded from a floating CDN, and the export HTML does not parse that bundle before `configure`. After the project-supplied publishable key passes the existing checks, the bridge inserts the same-origin file and calls `load()` on the instance the bundle creates. `npm ci` plus `node internal/vendor-clerk.mjs --check` verifies the lockfile integrity. The native backend has no SDK dependency.
 
 ## Tests
 
