@@ -1,2 +1,3 @@
 # Preserve upstream vendor bytes, including upstream whitespace.
 addon/javascript/clerk/*.js -whitespace
+/.github/workflows/security.yml text eol=lf

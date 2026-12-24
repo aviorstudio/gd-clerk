@@ -16,3 +16,8 @@ managed = ["nicodes/komizo/*"]
 name = "Godot Addons"
 kind = "package"
 component = "gd-clerk"
+[workflows.security]
+kind = "godot-addon"
+daily_at_utc = "02:09"
+timeout_minutes = 110
+preparation = "npm-ci"
