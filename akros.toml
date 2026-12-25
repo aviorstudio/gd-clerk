@@ -16,6 +16,10 @@ managed = ["nicodes/komizo/*"]
 name = "Godot Addons"
 kind = "package"
 component = "gd-clerk"
+[workflows]
+merge = "ci"
+ci = "godot-addon-40-minutes-setup-token"
+
 [workflows.security]
 kind = "godot-addon"
 daily_at_utc = "02:09"
