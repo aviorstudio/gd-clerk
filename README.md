@@ -1,4 +1,4 @@
-<!-- Generated from private documentation source. Do not edit directly. Source SHA256: ab2570afa36eab940cd7ef16d0452ca17ea9b68feaec9a8ae79a070216c000af -->
+<!-- Generated from private documentation source. Do not edit directly. Source SHA256: d50ad4dd723b43d30b8076c8493029245a3c892018a406493e44a8b3e63f7c60 -->
 
 # gd-clerk
 
@@ -6,7 +6,7 @@ Godot 4.7 add-on for Clerk email-code sign-in and sign-up. The `GdClerk` API sup
 
 Published releases keep the SDK version they shipped with. Check `javascript/clerk/VENDOR.json` in your installed add-on to see which version it includes.
 
-Install with gdam (`addons."aviorstudio/gd-clerk" = {tag = "v0.3.2"}` in `gdam.toml` with a TOML-aware gdam client), by copying `addon/` into a Godot project, or by unzipping a release's `@aviorstudio_gd-clerk.zip` at the project root. The ZIP contains the 36 add-on files in `package-allowlist.toml`, including Godot `.uid` files and the pinned Clerk same-directory bundle, plus `PACKAGE_MANIFEST.json`. Enable the `GdClerk` plugin to add the optional `GdClerk` autoload and the web export injector. The script can also be instanced without the plugin. On native platforms it must be inside the scene tree because requests run as child `HTTPRequest` nodes.
+Install with gdam (`addons."aviorstudio/gd-clerk" = {tag = "v0.3.3"}` in `gdam.toml` with a TOML-aware gdam client), by copying `addon/` into a Godot project, or by unzipping a release's `@aviorstudio_gd-clerk.zip` at the project root. The ZIP contains the 36 add-on files in `package-allowlist.toml`, including Godot `.uid` files and the pinned Clerk same-directory bundle, plus `PACKAGE_MANIFEST.json`. Enable the `GdClerk` plugin to add the optional `GdClerk` autoload and the web export injector. The script can also be instanced without the plugin. On native platforms it must be inside the scene tree because requests run as child `HTTPRequest` nodes.
 
 ## Platforms
 

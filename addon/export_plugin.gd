@@ -9,6 +9,13 @@ func _get_name() -> String:
 func _export_begin(features: PackedStringArray, is_debug: bool, path: String, flags: int) -> void:
 	_is_web = features.has("web")
 	_html_path = path
+	# Godot skips hidden directories. The native backend preloads this map even on Web.
+	var deps: String = get_script().resource_path.get_base_dir().path_join(".gdam/deps.gd")
+	var bytes := FileAccess.get_file_as_bytes(deps)
+	if bytes.is_empty():
+		push_error("gd-clerk: dependency map could not be read for export.")
+		return
+	add_file(deps, bytes, false)
 
 func _export_end() -> void:
 	if not _is_web or _html_path.is_empty():
